@@ -69,6 +69,17 @@ router.post('/orders', function (req, res) {
   }
 
   var totals = pricing.computeTotals(items, rawCoupon);
+  items = items.map(function (item, index) {
+    var line = totals.lines[index];
+    return Object.assign({}, item, {
+      gstRate: line.gstPercent / 100,
+      lineGross: line.gross,
+      lineDiscount: line.discount,
+      lineTaxable: line.taxable,
+      lineTax: line.tax,
+      lineNet: line.net
+    });
+  });
   var paymentMode = (body.paymentMode || 'cash').toLowerCase();
   var customerName = (body.customer || '').trim() || 'Walk-in';
   var customerId = body.customerId ? Number(body.customerId) : null;
